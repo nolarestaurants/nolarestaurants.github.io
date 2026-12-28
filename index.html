@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NOLA Eats">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4a2370">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>New Orleans Restaurant Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#201a26;--mute:#645c6d;--soft:#ddd6e4;--card:#f6f3f9;--acc:#4a2370;--on:#fff;--star:#a56a00;--land:#f7f5f2;--water:#cfe3ec;--park:#dcebd6;--r1:#d3b987;--r2:#cfc8d2;--r3:#dcd7de;--r4:#e6e2e8;--r5:#ebe7ec;--bad:#a02f1c;--sans:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#141118;--ink:#eeeaf2;--mute:#aaa1b4;--soft:#3a3342;--card:#1e1924;--acc:#c9a4ee;--on:#1a1022;--star:#f0b942;--land:#1d1a21;--water:#1b303c;--park:#20301f;--r1:#6d5a33;--r2:#4a434f;--r3:#3a343f;--r4:#2f2a34;--r5:#2a262f;--bad:#ff9c86}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
+h1{color:var(--acc);font-weight:900;font-size:33px;line-height:1.02;letter-spacing:-.03em;margin:0;text-align:center;padding:20px 0 12px}
+@media(min-width:700px){h1{font-size:72px;padding:36px 0 20px}}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;-webkit-appearance:none;border-radius:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--bg);font-weight:700;font-size:15px;line-height:1.2;color:var(--ink);text-decoration:none;margin:0 8px 8px 0}
+.btn.main,.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn[aria-pressed=true]::before{content:"✓";margin-right:7px;font-weight:900}
+.tabs .btn[aria-pressed=true]::before{display:none}
+.lnk{background:none;border:0;padding:8px 4px;text-decoration:underline;font-weight:600;font-size:15px;color:var(--acc);min-height:40px}
+.tip{border-left:4px solid var(--star);background:var(--card);padding:10px 12px;margin:0 0 14px;font-size:15px}
+.tip p{margin:0}
+.tabs{display:flex;margin-bottom:12px}
+.tabs .btn{flex:1;margin:0}
+.tabs .btn+.btn{border-left:0}
+.form{border:2px dashed var(--acc);padding:14px 16px 8px;background:var(--card)}
+input[type=search],input[type=text],textarea,select{width:100%;font-size:16px;background:var(--bg);border:1.5px solid var(--ink);border-radius:0;padding:9px 10px;min-height:44px;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:7px 7px;background-position:right 17px center,right 10px center;background-repeat:no-repeat;padding-right:32px}
+.scroll{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:12px -16px 0;padding:0 8px 0 16px}
+.scroll::-webkit-scrollbar{display:none}
+.scroll .btn{flex:none;min-height:42px}
+.two{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;margin:4px 0 8px}
+.acts0{display:flex;flex-wrap:wrap;margin-top:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-gap:32px;padding-top:14px;padding-bottom:48px}
+#mapbox{position:-webkit-sticky;position:sticky;top:16px;align-self:start}
+.count{font-weight:800;font-size:14px;margin:0;border-bottom:2px solid var(--acc);padding-bottom:6px}
+.card{padding:14px 0 10px;border-bottom:1px solid var(--soft)}
+.card.sel{box-shadow:inset 4px 0 0 var(--acc);padding-left:12px}
+.top{display:flex;align-items:baseline}
+.card h3{margin:0;font-weight:900;font-size:18px;line-height:1.2;flex:1}
+.dist{font-weight:800;font-size:14px;white-space:nowrap;margin-left:12px}
+.meta{font-size:15px;color:var(--mute);margin-top:3px}
+.sig{margin:6px 0 0;font-size:15px}
+.st{font-weight:700;font-size:15px;color:var(--mute);margin-top:4px}.st.on{color:var(--acc)}.warn{font-weight:600;color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;margin-top:12px}.acts .btn{padding:8px 10px;font-size:14px}
+.fr{margin-top:10px;padding:8px 10px;background:var(--card)}
+.frh{margin:0 0 2px;font-weight:700;font-size:14px}
+.fs{color:var(--star);letter-spacing:1px}
+.frow{display:flex;align-items:center;padding:4px 0;font-size:15px}
+.frow img{width:64px;height:64px;object-fit:cover;display:block;margin-right:10px}
+.em{font-size:20px}
+.rate{margin-top:10px}
+.stars{display:flex;align-items:center;flex-wrap:wrap}
+.star{background:none;border:0;font-size:28px;line-height:1;padding:6px 0;width:42px;height:44px;color:var(--star)}
+.rl{font-weight:600;font-size:14px;color:var(--mute);margin-left:6px}
+.ph{display:block;width:100%;max-width:320px;height:220px;object-fit:cover;margin:6px 0 10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
+.fbtn{position:relative;overflow:hidden}
+.who{margin:2px 0 6px;font-size:14px;color:var(--mute)}
+.msg{color:var(--bad);font-weight:600;font-size:15px;margin:6px 0}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+#prof{margin:0 0 10px}
+#prof p{margin:0}
+#mapwrap{position:relative;overflow:hidden;height:62vh;min-height:320px;max-height:680px;border:1.5px solid var(--soft);background:var(--land);touch-action:none;-webkit-user-select:none;user-select:none}
+#map{width:100%;height:100%;display:block;transform-origin:0 0}
+.zoom{position:absolute;right:10px;top:10px;display:grid;grid-gap:6px}
+.zoom .btn{margin:0;width:44px;padding:0;font-size:22px}
+.pinbar{background:var(--acc);color:var(--on);padding:10px 12px;font-weight:700;display:flex;align-items:center}
+.pinbar span{flex:1}
+.pinbar .btn{margin:0 0 0 10px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+#sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,10,30,.5);z-index:9;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.panel{background:var(--bg);max-width:560px;margin:0 auto;min-height:100%;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.panel{min-height:0;margin:40px auto}}
+.ph0{display:flex;align-items:center;margin-bottom:10px}
+.ph0 h2{flex:1;margin:0;font-weight:900;font-size:26px;line-height:1.1;color:var(--acc)}
+.ph0 .btn{margin:0 0 0 12px}
+.f{display:block;margin:14px 0 0}
+.f>b{display:block;font-size:15px;margin-bottom:4px}
+.f>b i{font-weight:400;font-style:normal;color:var(--mute)}
+.hit{display:block;width:100%;text-align:left;border:1.5px solid var(--soft);border-top:0;background:var(--card);padding:10px;min-height:44px;line-height:1.3}
+.hit small{display:block;color:var(--mute);font-size:14px}
+.emos{display:flex;flex-wrap:wrap;margin:4px -3px}
+.emo{font-size:25px;line-height:1;width:46px;height:46px;margin:3px;padding:0;border:1.5px solid var(--soft);background:var(--bg)}
+.emo[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.emo:disabled{opacity:.25}
+.code{font-size:26px;letter-spacing:2px;font-weight:900}
+[hidden]{display:none!important}
+@media(min-width:861px){.tabs{display:none}.scroll{flex-wrap:wrap}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding-bottom:32px}#mapbox{position:static}body:not(.showmap) #mapbox{display:none}body.showmap #listbox{display:none}body.showmap .lonly{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>New Orleans Restaurant Guide</h1>
+<div class="tip" id="tip" hidden><p><b>First, put this on your home screen.</b> In Safari, tap the Share button, then “Add to Home Screen”. Open it from the new icon before you pick your emoji, because the icon keeps its own Tried list.</p><button class="lnk" id="tipx">I'll use it in Safari</button></div>
+<div class="tabs"><button class="btn" id="tabList">List</button><button class="btn" id="tabMap">Map</button></div>
+<div class="form">
+ <input type="search" id="q" placeholder="Search a restaurant or dish" aria-label="Search restaurants and dishes" autocomplete="off">
+ <div class="lonly">
+ <div class="scroll" id="cuis" aria-label="Kind of food"></div>
+ <div class="two"><select id="area" aria-label="Neighborhood"></select><select id="near" aria-label="Sort"></select></div>
+ </div>
+ <div class="acts0" style="margin-top:8px"><button class="btn" id="openNow" aria-pressed="false">Open now</button><button class="btn" id="notTried" aria-pressed="false">Haven't tried</button><button class="btn" id="triedOnly" aria-pressed="false">Tried</button></div>
+</div>
+<div class="acts0"><button class="btn main" id="add">Add a restaurant</button><button class="btn" id="pick">Pick one for me</button></div>
+</div>
+<main class="wrap">
+ <section id="listbox"><div id="prof"></div><p class="count" id="count" role="status"></p><div id="list"></div></section>
+ <section id="mapbox">
+  <div class="pinbar" id="pinbar" hidden><span>Tap the map where the restaurant is.</span><button class="btn" id="pinx">Cancel</button></div>
+  <div id="mapwrap"><svg id="map" role="img" aria-label="Map of the restaurants. The List view has the same places."></svg>
+  <div class="zoom"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show all restaurants">⤢</button></div></div>
+  <p class="note" id="off"></p><div id="mapcard"></div>
+  <p class="note">Filled dots are places to try. Hollow dots are ones you've tried. Map data © OpenStreetMap contributors and Overture Maps Foundation.</p>
+ </section>
+</main>
+<div class="wrap"><p class="note" style="padding-bottom:30px">Hours come from the list this guide started with and can change, so check before you go. Your Tried list stays on this phone. Ratings, photos and restaurants you add are shared: anyone with the link can see them with your first name and emoji.</p></div>
+<div id="sheet" hidden role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<script src="starter.js"></script>
+<script>
+(function(){
+'use strict';
+const API='https://rghdflbopfljkrjkawif.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnaGRmbGJvcGZsamtyamthd2lmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NzkzNTEsImV4cCI6MjExNDA1NTM1MX0.9ZHG2ER4iWdkknXMTlVLK6gCK5HEgEsXyN_13Z06TGc';
+const HOODS=[['French Quarter',29.959,-90.065,'French Quarter'],['Marigny',29.9655,-90.055,'Marigny'],['Bywater',29.963,-90.041,'Bywater'],['Tremé',29.967,-90.071,'Mid-City / Tremé'],['CBD',29.9515,-90.072,'CBD / Warehouse District'],['Warehouse District',29.9445,-90.068,'CBD / Warehouse District'],['Lower Garden District',29.932,-90.0725,'Garden District / Lower Garden District'],['Garden District',29.929,-90.0845,'Garden District / Lower Garden District'],['Irish Channel',29.9215,-90.082,'Garden District / Lower Garden District'],['Central City',29.939,-90.084],['Uptown',29.927,-90.107,'Uptown / Carrollton'],['Carrollton',29.946,-90.129,'Uptown / Carrollton'],['Broadmoor',29.9465,-90.104,'Uptown / Carrollton'],['Mid-City',29.972,-90.094,'Mid-City / Tremé'],['Bayou St. John',29.979,-90.083,'Mid-City / Tremé'],['7th Ward',29.977,-90.067,'Seventh Ward'],['St. Roch',29.976,-90.052],['Lakeview',30.004,-90.109],['Lakefront',30.022,-90.095],['Gentilly',30.008,-90.058],['Lower Ninth Ward',29.965,-90.014],['New Orleans East',30.035,-89.975],['Algiers',29.948,-90.047,'Algiers / West Bank'],['Gretna',29.914,-90.055],['Westbank',29.898,-90.08,'Harvey'],['Metairie',29.99,-90.155],['Jefferson',29.962,-90.158],['Harahan',29.94,-90.203],['Kenner',29.998,-90.243],['Chalmette',29.943,-89.965]];
+const CUIS=['Cajun & Creole','Seafood','Po-boys & sandwiches','Southern','Soul food','Fried chicken','Barbecue','Breakfast & brunch','Bakery & sweets','Coffee','Bar','American','Italian','Pizza','French','Mediterranean','Middle Eastern','Vietnamese','Chinese','Japanese','Thai','Korean','Indian','Mexican','Latin American','Caribbean','Steakhouse','Burgers','Vegetarian','Contemporary','Wine & small plates','Asian','African','Spanish'];
+const EMO=['🦞','🦐','🦀','🐊','🎷','🎺','🎭','👑','🌶️','🍤','🥖','🍩','☕','🍹','🍑','🌺','🌙','🐢','🦩','🦋','🐙','🍋','💜','💛','💚','🐸','🦉','🐝','🌈','🍒'];
+const LBL=['Rate it','Not for me','It was okay','Good','Really good','Favorite'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('nolag-'+k));return v==null?d:v}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem('nolag-'+k,JSON.stringify(v))}catch(e){}};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`.]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const opt=(v,t,s)=>'<option value="'+esc(v)+'"'+(s?' selected':'')+'>'+esc(t)+'</option>';
+function hex(n){const b=new Uint8Array(n);crypto.getRandomValues(b);return Array.from(b,v=>('0'+v.toString(16)).slice(-2)).join('')}
+function uuid(){const h=hex(16).split('');h[12]='4';h[16]='89ab'[parseInt(h[16],16)&3];const x=h.join('');return[x.slice(0,8),x.slice(8,12),x.slice(12,16),x.slice(16,20),x.slice(20)].join('-')}
+
+let st=Object.assign({q:'',cui:'',area:'',near:'',open:false,not:false,tri:false,tab:'list',sel:''},get('state',{}));
+st.q='';if(st.near==='me')st.near='';
+let tried=get('tried',{}),me=get('me',null),here=null,msg='',busy={},pinning=false,form=null,after=null;
+if(!me||!me.id){me={id:uuid(),token:hex(36)};put('me',me)}
+let data=get('cache',{people:[],places:[],reviews:[]}),online=null;
+let S=[],byId={},people={},rev={};
+
+function index(){
+ const m={};(window.STARTER||[]).forEach(p=>{m[p.id]=Object.assign({},p)});
+ data.places.forEach(p=>{if(p.x)delete m[p.id];else{const b=m[p.id];m[p.id]=b?Object.assign({},b,p,{by:null,w:p.hr===b.hr?b.w:null,hd:p.t===b.t?b.hd:''}):p}});
+ S=Object.keys(m).map(k=>m[k]);byId=m;S.forEach(p=>{p.h=norm([p.n,p.t,p.hd,p.c,p.k,p.ad].join(' '))});
+ people={};data.people.forEach(p=>{people[p.id]=p});
+ rev={};data.reviews.forEach(r=>{(rev[r.s]=rev[r.s]||{})[r.u]=r})}
+const prof=()=>people[me.id];
+const canEdit=p=>!!prof()&&(p.by===me.id||prof().ed);
+const mine=id=>(rev[id]||{})[me.id];
+const isTried=id=>!!(tried[id]||mine(id));
+
+async function rpc(fn,body){let r;try{r=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})})}catch(e){throw new Error('offline')}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||'error');return j}
+const auth=o=>Object.assign({p_id:me.id,p_token:me.token},o||{});
+function say(e){const m=(e&&e.message)||'';
+ if(m==='offline')return"That didn't save because this phone couldn't connect. Try again when you have a signal.";
+ if(/slow down/.test(m))return"That's a lot of changes at once. Try again in an hour.";
+ if(/people_emoji|duplicate/.test(m))return'Someone already has that emoji. Pick another, or tap “I have a code” if it\'s yours from another phone.';
+ if(/bad code/.test(m))return"That code didn't match. Check it and try again.";
+ if(/too many new/.test(m))return'Too many new people joined today. Try again tomorrow.';
+ if(/not allowed/.test(m))return"This phone isn't allowed to change that.";
+ if(/photo/.test(m))return m;
+ return"That didn't save. Try again in a minute."}
+let last='';
+async function sync(){try{const d=await rpc('get_guide');if(!d||!d.places)throw new Error('error');const s=JSON.stringify(d);const was=online;online=true;if(s!==last){last=s;data=d;put('cache',d);index();render()}else if(!was)render();return true}catch(e){if(online!==false){online=false;render()}return false}}
+
+/* list */
+function miles(a,b){const r=Math.PI/180,x=Math.pow(Math.sin((b[0]-a[0])*r/2),2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.pow(Math.sin((b[1]-a[1])*r/2),2);return 7918*Math.asin(Math.sqrt(x))}
+function origin(){if(st.near==='me')return here;const h=HOODS.find(x=>x[0]===st.near);return h?[h[1],h[2]]:null}
+const avg=id=>{const v=Object.keys(rev[id]||{}).map(u=>rev[id][u].r).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+function filtered(){const w=norm(st.q).split(' ').filter(Boolean),o=origin();
+ const out=S.filter(p=>!(st.area&&p.t!==st.area)&&!(st.cui&&p.c!==st.cui)&&!(st.open&&!status(p).o)&&!(st.not&&isTried(p.id))&&!(st.tri&&!isTried(p.id))&&w.every(x=>p.h.indexOf(x)>=0));
+ out.forEach(p=>{p.d=o&&p.lat!=null?miles(o,[p.lat,p.lng]):null});
+ const az=(a,b)=>a.n.localeCompare(b.n);
+ return out.sort((a,b)=>o?((a.d==null?1e9:a.d)-(b.d==null?1e9:b.d))||az(a,b):st.near==='top'?(avg(b.id)-avg(a.id))||az(a,b):az(a,b))}
+function now(){const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),g=k=>f.find(x=>x.type===k).value;return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')),h:+g('hour')%24+ +g('minute')/60}}
+const tm=x=>{const h=Math.floor(x)%24,m=Math.round(x%1*60);return x%24===0?'midnight':(h%12||12)+(m?':'+('0'+m).slice(-2):'')+(h<12?' AM':' PM')};
+function status(p){if(!p.w)return{t:''};const n=now(),t=p.w[n.d]||[];for(const i of t)if(n.h>=i[0]&&n.h<i[1])return{o:1,t:'Open now · closes '+tm(i[1])};
+ for(const i of t)if(n.h<i[0])return{t:'Closed · opens '+tm(i[0])};
+ for(let k=1;k<8;k++){const e=(n.d+k)%7,v=p.w[e];if(v&&v.length)return{t:'Closed · opens '+(k===1?'tomorrow':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][e])+' '+tm(v[0][0])}}return{t:''}}
+const src=p=>API+'/storage/v1/object/public/photos/'+encodeURIComponent(p);
+const stars=r=>'<span class="fs" role="img" aria-label="'+r+' out of 5">'+'★'.repeat(r)+'☆'.repeat(5-r)+'</span>';
+function friends(p){const us=Object.keys(rev[p.id]||{}).filter(u=>u!==me.id&&people[u]);if(!us.length)return'';
+ const rs=us.map(u=>rev[p.id][u].r).filter(Boolean),a=rs.length?rs.reduce((x,y)=>x+y,0)/rs.length:0;
+ return'<div class="fr"><p class="frh">'+(a?'<span class="fs">★ '+a.toFixed(1)+'</span> ':'')+'from '+us.length+' friend'+(us.length>1?'s':'')+'</p>'+us.map(u=>{const r=rev[p.id][u],f=people[u];return'<div class="frow">'+(r.p?'<a href="'+esc(src(r.p))+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(src(r.p))+'" alt="Photo from '+esc(f.name)+'"></a>':'')+'<span><span class="em">'+esc(f.emoji)+'</span> <b>'+esc(f.name)+'</b> '+(r.r?stars(r.r):'')+'</span></div>'}).join('')+'</div>'}
+function rate(p){const m=mine(p.id)||{},r=m.r||0,i=esc(p.id);let s='';for(let k=1;k<=5;k++)s+='<button class="star" data-star="'+k+'" data-id="'+i+'" aria-label="'+k+' star'+(k>1?'s':'')+'" aria-pressed="'+(k<=r)+'">'+(k<=r?'★':'☆')+'</button>';
+ return'<div class="rate"><div class="stars" role="group" aria-label="Your rating">'+s+'<span class="rl">'+LBL[r]+'</span></div>'+(m.p?'<img class="ph" src="'+esc(src(m.p))+'" alt="Your photo">':'')+
+ '<label class="btn fbtn">'+(busy[p.id]?'Uploading…':m.p?'Change photo':'Add a photo')+'<input class="vh" type="file" accept="image/*" data-photo="'+i+'"'+(busy[p.id]?' disabled':'')+'></label>'+(m.p?'<button class="btn" data-nophoto="'+i+'">Remove photo</button>':'')+'</div>'}
+function card(p,inList){const i=esc(p.id),t=isTried(p.id),by=p.by&&people[p.by],sx=status(p);
+ const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+' '+(p.ad||p.t||'')+(/, MS$/.test(p.ad||'')?'':/,(?! Suite| Ste)/.test(p.ad||'')?' LA':' New Orleans LA'));
+ return'<article class="card'+(inList&&st.sel===p.id?' sel':'')+'"'+(inList?' id="c-'+i+'"':'')+'><div class="top"><h3>'+esc(p.n)+'</h3>'+(p.d!=null?'<span class="dist">'+(p.d<10?p.d.toFixed(1):Math.round(p.d))+' mi</span>':'')+'</div><div class="meta">'+[p.c,p.t,p.ad].filter(Boolean).map(esc).join(' · ')+'</div>'+
+ (sx.t?'<div class="st'+(sx.o?' on':'')+'">'+esc(sx.t)+'</div>':'')+'<p class="sig">'+(p.hr?'<b>Hours:</b> '+esc(p.hr):'<b>Hours:</b> not confirmed yet, so check before you go')+'</p>'+(p.x1?'<p class="sig warn">'+esc(p.x1)+'</p>':'')+(p.k?'<p class="sig"><b>Known for:</b> '+esc(p.k)+'</p>':'')+(by?'<p class="who">Added by '+esc(by.emoji+' '+by.name)+'</p>':'')+friends(p)+(t?rate(p):'')+(msg&&msg.id===p.id?'<p class="msg" role="alert">'+esc(msg.t)+'</p>':'')+
+ '<div class="acts"><button class="btn" data-tried="'+i+'" aria-pressed="'+t+'">'+(t?'Tried it':'Mark as tried')+'</button><a class="btn" href="'+esc(maps)+'" target="_blank" rel="noopener">Directions + hours</a>'+(p.url?'<a class="btn" href="'+esc(p.url)+'" target="_blank" rel="noopener">'+(/instagram/.test(p.url)?'Instagram':'Website')+'</a>':'')+(inList&&onMap(p)?'<button class="btn" data-onmap="'+i+'">Map</button>':'')+(canEdit(p)?'<button class="btn" data-edit="'+i+'">Edit</button>':'')+'</div></article>'}
+function render(){
+ const cs={},as={};S.forEach(p=>{if(p.c)cs[p.c]=(cs[p.c]||0)+1;if(p.t)as[p.t]=(as[p.t]||0)+1});
+ if(st.cui&&!cs[st.cui])st.cui='';if(st.area&&!as[st.area])st.area='';
+ const c=$('cuis'),sl=c.scrollLeft;c.innerHTML=Object.keys(cs).sort((a,b)=>cs[b]-cs[a]||a.localeCompare(b)).map(k=>'<button class="btn" data-cui="'+esc(k)+'" aria-pressed="'+(k===st.cui)+'">'+esc(k)+'</button>').join('');c.scrollLeft=sl;
+ $('area').innerHTML=opt('','All neighborhoods')+Object.keys(as).sort().map(k=>opt(k,k,k===st.area)).join('');
+ $('near').innerHTML=opt('','Sort: A to Z')+opt('top','Highest rated',st.near==='top')+opt('me','Nearest to me',st.near==='me')+HOODS.map(h=>opt(h[0],'Near '+h[0],h[0]===st.near)).join('');
+ $('openNow').setAttribute('aria-pressed',st.open);$('notTried').setAttribute('aria-pressed',st.not);$('triedOnly').setAttribute('aria-pressed',st.tri);
+ $('tabList').setAttribute('aria-pressed',st.tab==='list');$('tabMap').setAttribute('aria-pressed',st.tab==='map');document.body.classList.toggle('showmap',st.tab==='map');
+ const pr=prof();$('prof').innerHTML=(pr?'<p>You post as <span class="em">'+esc(pr.emoji)+'</span> <b>'+esc(pr.name)+'</b> <button class="lnk" data-prof="1">Change</button></p>':online===false?'':'<p><button class="lnk" data-prof="1" style="padding-left:0">Pick your name and emoji</button> to rate, add photos and add restaurants.</p>')+(online===false?'<p class="who">Showing the last saved copy. Ratings and new restaurants will show up when this phone reconnects.</p>':'')+(msg&&!msg.id?'<p class="msg" role="alert">'+esc(msg.t)+'</p>':'');
+ const L=filtered(),n=S.filter(p=>isTried(p.id)).length;
+ const off=L.filter(p=>!onMap(p)).length;$('off').textContent=off?off+(off===1?' place in this list is':' places in this list are')+' too far out for the map. Find '+(off===1?'it':'them')+' in the List view.':'';
+ $('count').textContent=L.length+(L.length===1?' restaurant':' restaurants')+(n?' · '+n+' tried':'')+(st.open?' · only '+S.filter(p=>p.w).length+' have exact hours':'');
+ $('list').innerHTML=L.length?L.map(p=>card(p,true)).join(''):'<p class="empty">'+(S.length?'Nothing matches. Try clearing a filter.':'No restaurants yet. Tap “Add a restaurant” to add the first one.')+'</p>';
+ const s=byId[st.sel];$('mapcard').innerHTML=s&&st.tab==='map'||s&&innerWidth>860?card(s,false):'';
+ put('state',st);draw(L)}
+
+/* map: positions are in map.json units */
+let G=null,vb=null,userMoved=false;
+const W=$('mapwrap'),M=$('map');
+const xy=(la,ln)=>[(ln-G.proj.lng0)*G.proj.kx,(G.proj.lat0-la)*G.proj.ky];
+const ll=(x,y)=>[G.proj.lat0-y/G.proj.ky,G.proj.lng0+x/G.proj.kx];
+const onMap=p=>p.lat!=null&&p.lat>29.866&&p.lat<30.064&&p.lng>-90.289&&p.lng<-89.916;
+function clampV(){const cw=W.clientWidth||1,ch=W.clientHeight||1;vb.w=Math.max(260,Math.min(vb.w,G.w));vb.h=vb.w*ch/cw;const cx=Math.max(0,Math.min(G.w,vb.x+vb.w/2)),cy=Math.max(0,Math.min(G.h,vb.y+vb.h/2));vb.x=cx-vb.w/2;vb.y=cy-vb.h/2}
+function fit(L){const cw=W.clientWidth||1,ch=W.clientHeight||1;const P=L.filter(onMap).map(p=>xy(p.lat,p.lng));if(!P.length){P.push(xy(29.995,-90.13),xy(29.915,-90.03))}
+ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const num=(p,q)=>p-q;xs.sort(num);ys.sort(num);const e=xs.length>20?Math.floor(xs.length*.1):0,z=xs.length-1-e,a=xs[e],b=xs[z],c=ys[e],d=ys[z];
+ const w=Math.max((b-a)*1.2,(d-c)*1.25*cw/ch,900);vb={x:(a+b)/2-w/2,y:(c+d)/2-w*ch/cw/2,w:w};clampV()}
+let dots=[],curL=[];
+function draw(L){if(L)curL=L;L=curL;if(!G||!W.clientWidth)return;if(!vb||!userMoved)fit(L);clampV();
+ const k=vb.w/W.clientWidth,z=k; /* map units per pixel */
+ const wd={r1:z<3?6:z<8?4:2.5,r2:z<3?5:z<8?3:1.6,r3:z<3?4:z<8?2:1,r4:z<3?3:z<8?1.4:0,r5:z<2.5?2.5:z<6?1.2:0};
+ M.setAttribute('viewBox',[vb.x,vb.y,vb.w,vb.h].map(v=>v.toFixed(1)).join(' '));M.style.transform='';
+ if(!M.firstChild)M.innerHTML='<g><path d="'+G.parks+'" fill="var(--park)"/><path d="'+G.water+'" fill="var(--water)" fill-rule="evenodd"/>'+['r5','r4','r3','r2','r1'].map(r=>'<path id="'+r+'" d="'+G.roads[r]+'" fill="none" stroke="var(--'+r+')" stroke-linejoin="round" stroke-linecap="round"/>').join('')+'</g><g id="top"></g>';
+ ['r1','r2','r3','r4','r5'].forEach(r=>{$(r).setAttribute('stroke-width',wd[r]*k);$(r).style.display=wd[r]?'':'none'});
+ const boxes=[],free=(x,y,w,h)=>{for(const b of boxes)if(Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-y)<(b[3]+h)/2)return false;boxes.push([x,y,w,h]);return true};
+ const inV=(x,y)=>x>vb.x&&x<vb.x+vb.w&&y>vb.y&&y<vb.y+vb.h;
+ const txt=(t,x,y,s,a)=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+(s*k).toFixed(1)+'" stroke-width="'+(3*k).toFixed(1)+'" '+a+'>'+esc(t)+'</text>';
+ let g='<g font-family="Libre Franklin,Arial,sans-serif" text-anchor="middle" fill="var(--mute)" stroke="var(--land)" paint-order="stroke" stroke-linejoin="round">',g2='',lab='';
+ dots=[];L.forEach(p=>{if(p.lat==null)return;const c=xy(p.lat,p.lng);if(!inV(c[0],c[1]))return;dots.push([p.id,c[0],c[1]]);boxes.push([c[0],c[1],16*k,16*k]);const t=isTried(p.id),s=st.sel===p.id;
+  g2+='<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="'+((s?10:7)*k).toFixed(1)+'" fill="'+(t?'var(--bg)':'var(--acc)')+'" stroke="'+(t?'var(--acc)':'var(--bg)')+'" stroke-width="'+((t?3.5:1.5)*k).toFixed(1)+'"/>'});
+ dots.slice().sort((a,b)=>(b[0]===st.sel)-(a[0]===st.sel)).forEach(d=>{const n=byId[d[0]].n,w=(n.length*6.7+8)*k,y=d[2]+20*k;if((z<4||dots.length<=12||d[0]===st.sel)&&free(d[1],y,w,15*k))lab+=txt(n,d[1],y+3*k,12,'font-weight="800" fill="var(--ink)"')});
+ HOODS.forEach(h=>{const c=xy(h[1],h[2]);if(inV(c[0],c[1])&&z<30&&free(c[0],c[1],(h[0].length*8+10)*k,18*k))g+=txt(h[0].toUpperCase(),c[0],c[1]+4*k,11,'font-weight="800" letter-spacing="'+(.5*k).toFixed(1)+'"')});
+ if(z<9)G.streets.forEach(s=>{if(s[4]===4&&z>5||s[4]===5&&z>2.6||!inV(s[1],s[2]))return;const w=(s[0].length*6+8)*k,r=Math.abs(s[3]*Math.PI/180);if(free(s[1],s[2],w*Math.cos(r)+14*k*Math.sin(r),w*Math.sin(r)+14*k*Math.cos(r)))g+=txt(s[0],s[1],s[2]+3.5*k,10.5,'transform="rotate('+s[3]+' '+s[1]+' '+s[2]+')"')});
+ const o=st.near==='me'&&here?xy(here[0],here[1]):null;if(o)g2+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+9*k+'" fill="none" stroke="var(--ink)" stroke-width="'+2*k+'"/><circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+3*k+'" fill="var(--ink)"/>';
+ $('top').innerHTML=g+lab+'</g>'+g2}
+function zoom(f,px,py){if(!vb)return;const cw=W.clientWidth,ch=W.clientHeight;if(px==null){px=cw/2;py=ch/2}const mx=vb.x+px/cw*vb.w,my=vb.y+py/ch*vb.h,w=Math.max(260,Math.min(vb.w/f,G.w));vb.x=mx-px/cw*w;vb.y=my-py/ch*w*ch/cw;vb.w=w;userMoved=true;draw()}
+function tap(px,py){if(!vb)return;const k=vb.w/W.clientWidth,x=vb.x+px*k,y=vb.y+py*k;
+ if(pinning){const p=ll(x,y);pinning=false;$('pinbar').hidden=true;form.lat=+p[0].toFixed(5);form.lng=+p[1].toFixed(5);if(!form.areaSet)form.t=hood(form.lat,form.lng);form.where='Pin placed on the map';st.tab=form.back;$('sheet').hidden=false;render();drawForm();return}
+ let b=null,bd=26*k;dots.forEach(d=>{const q=Math.sqrt(Math.pow(d[1]-x,2)+Math.pow(d[2]-y,2));if(q<bd){bd=q;b=d[0]}});st.sel=b||'';render()}
+let T0=null;
+const pos=e=>{const r=W.getBoundingClientRect(),t=e.touches||[e];const a=[t[0].clientX-r.left,t[0].clientY-r.top];if(t.length<2)return{x:a[0],y:a[1],d:0};const b=[t[1].clientX-r.left,t[1].clientY-r.top];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2))}};
+function start(e){T0={s:pos(e),c:null,moved:T0?T0.moved:false}}
+function move(e){if(!T0)return;const p=pos(e),s=T0.s;const f=s.d&&p.d?p.d/s.d:1;if(Math.abs(p.x-s.x)+Math.abs(p.y-s.y)>7||f!==1)T0.moved=true;if(!T0.moved)return;T0.c={p:p,f:f};M.style.transform='translate('+(p.x-s.x*f)+'px,'+(p.y-s.y*f)+'px) scale('+f+')'}
+function commit(){if(!T0||!T0.c||!vb)return;const c=T0.c,s=T0.s,k=vb.w/W.clientWidth;const mx=vb.x+s.x*k,my=vb.y+s.y*k;vb.w=vb.w/c.f;const k2=vb.w/W.clientWidth;vb.x=mx-c.p.x*k2;vb.y=my-c.p.y*k2;T0.c=null;userMoved=true;draw()}
+W.addEventListener('touchstart',e=>{if(e.target.closest('.zoom'))return;if(T0)commit();start(e)},{passive:true});
+W.addEventListener('touchmove',e=>{if(!T0)return;e.preventDefault();move(e)},{passive:false});
+W.addEventListener('touchend',e=>{if(!T0)return;e.preventDefault();commit();if(e.touches.length){start(e);T0.moved=true;return}const t=T0;T0=null;if(!t.moved)tap(t.s.x,t.s.y)},{passive:false});
+W.addEventListener('touchcancel',()=>{commit();T0=null});
+W.addEventListener('mousedown',e=>{if(e.target.closest('.zoom'))return;e.preventDefault();start(e)});
+addEventListener('mousemove',move);
+addEventListener('mouseup',()=>{if(!T0)return;commit();const t=T0;T0=null;if(!t.moved)tap(t.s.x,t.s.y)});
+W.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoom(Math.pow(1.002,-e.deltaY),p.x,p.y)},{passive:false});
+$('zin').onclick=()=>zoom(1.8);$('zout').onclick=()=>zoom(1/1.8);$('zfit').onclick=()=>{userMoved=false;draw()};
+addEventListener('resize',()=>draw());
+
+/* sheet */
+function open(html){$('panel').innerHTML=html;$('sheet').hidden=false;document.body.style.overflow='hidden';$('sheet').scrollTop=0}
+function close(){$('sheet').hidden=true;document.body.style.overflow='';form=null;after=null}
+const head=t=>'<div class="ph0"><h2>'+t+'</h2><button class="btn" data-close="1">Close</button></div>';
+let pe='',code='';
+function openProf(then){after=then||null;code='';pe=(prof()||{}).emoji||'';drawProf('')}
+function drawProf(err,name,claim){const p=prof()||{},tk={};data.people.forEach(x=>{if(x.id!==me.id)tk[x.emoji]=1});if(name==null)name=p.name||'';
+ open(head(p.id?'Your name and emoji':'Pick your name and emoji')+'<label class="f"><b>First name</b><input type="text" id="pn" maxlength="24" autocomplete="given-name" value="'+esc(name)+'"></label><div class="f"><b>Your emoji <i>(faded ones are taken)</i></b><div class="emos">'+EMO.map(e=>'<button class="emo" data-emo="'+e+'" aria-pressed="'+(e===pe)+'"'+(tk[e]?' disabled':'')+'>'+e+'</button>').join('')+'</div></div>'+(err?'<p class="msg" role="alert">'+esc(err)+'</p>':'')+'<p><button class="btn main" id="psave">Save</button></p>'+
+ (p.id?'<p class="who">Getting a new phone, or using more than one? <button class="lnk" id="pcode">Get a code</button></p>'+(code?'<p class="code">'+esc(code)+'</p><p class="who">On the other phone, open the guide, tap “Pick your name and emoji”, then “I have a code”. Keep it private, because anyone with it can post as you.</p>':''):
+ '<p class="who">Already picked one on another phone? <button class="lnk" id="phave">I have a code</button></p>'+(claim?'<input type="text" id="pc" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="ABCD-2345" aria-label="Your code"><p><button class="btn" id="pclaim">Use this code</button></p>':'')))}
+async function saveProf(){const n=$('pn').value.trim();if(!n)return drawProf('Type your first name.',n);if(!pe)return drawProf('Pick an emoji.',n);const b=$('psave');b.disabled=true;b.textContent='Saving…';
+ try{await rpc('save_profile',auth({p_name:n,p_emoji:pe}))}catch(e){return drawProf(say(e),n)}
+ data.people=data.people.filter(x=>x.id!==me.id).concat([{id:me.id,name:n,emoji:pe,ed:(prof()||{}).ed}]);last='';index();const f=after;close();render();if(f)f();else sync()}
+function hood(a,b){let r='',d=1e9;HOODS.forEach(h=>{const m=miles([a,b],[h[1],h[2]]);if(m<d){d=m;r=h[3]||h[0]}});return d<4?r:''}
+let PL=null;function loadPL(){if(!PL)PL=fetch('places.json').then(r=>r.json()).then(a=>a.map(x=>({n:x[0],ad:x[1],lat:x[2],lng:x[3],c:x[4],h:norm(x[0]),hh:norm(x[0]+' '+x[1])}))).catch(()=>{PL=null;return[]});return PL}
+function openForm(p){if(!prof())return openProf(()=>openForm(p));loadPL();form=p?{id:p.id,n:p.n,ad:p.ad||'',t:p.t||'',c:p.c||'',k:p.k||'',hr:p.hr||'',lat:p.lat,lng:p.lng,areaSet:true,step:2,where:p.lat!=null?'On the map':''}:{id:'',n:'',ad:'',t:'',c:'',k:'',hr:'',lat:null,lng:null,step:1,where:''};form.back=st.tab;drawForm()}
+function readForm(){if(!$('fn')||!form)return;form.n=$('fn').value.trim();if($('fa')){form.ad=$('fa').value.trim();form.t=$('ft').value;form.c=$('fc').value;form.k=$('fk').value.trim();form.hr=$('fh').value.trim()}}
+function drawForm(err){const f=form;
+ if(f.step===1){open(head('Add a restaurant')+'<label class="f"><b>Restaurant name</b><input type="search" id="fn" maxlength="80" autocomplete="off" placeholder="Start typing its name" value="'+esc(f.n)+'"></label><div id="hits"></div>');hits();return}
+ const cs=CUIS.slice();if(f.c&&cs.indexOf(f.c)<0)cs.unshift(f.c);const hs=[];HOODS.forEach(h=>{const g=h[3]||h[0];if(hs.indexOf(g)<0)hs.push(g)});S.forEach(p=>{if(p.t&&hs.indexOf(p.t)<0)hs.push(p.t)});hs.sort();if(f.t&&hs.indexOf(f.t)<0)hs.unshift(f.t);
+ open(head(f.id?'Edit restaurant':'Add a restaurant')+'<label class="f"><b>Restaurant name</b><input type="text" id="fn" maxlength="80" value="'+esc(f.n)+'"></label><label class="f"><b>Address <i>(optional)</i></b><input type="text" id="fa" maxlength="160" autocomplete="off" value="'+esc(f.ad)+'"></label><div class="f"><b>Place on the map</b>'+(f.where?'<p class="who">✓ '+esc(f.where)+'</p>':'')+'<button class="btn" id="fpin">'+(f.lat!=null?'Move the pin':'Tap the spot on the map')+'</button><button class="btn" id="fhere">I\'m there now</button></div><label class="f"><b>Neighborhood</b><select id="ft">'+opt('','Not sure')+hs.map(h=>opt(h,h,h===f.t)).join('')+'</select></label><label class="f"><b>Kind of food</b><select id="fc">'+opt('','Pick one')+cs.map(c=>opt(c,c,c===f.c)).join('')+'</select></label><label class="f"><b>Known for <i>(optional)</i></b><textarea id="fk" rows="2" maxlength="300" placeholder="Char-grilled oysters, bread pudding">'+esc(f.k)+'</textarea></label><label class="f"><b>Hours <i>(optional)</i></b><input type="text" id="fh" maxlength="200" autocomplete="off" placeholder="Tue–Sat 11 AM–9 PM" value="'+esc(f.hr)+'"></label>'+(err?'<p class="msg" role="alert">'+esc(err)+'</p>':'')+'<p style="margin-top:18px"><button class="btn main" id="fsave">'+(f.id?'Save changes':'Add to the guide')+'</button>'+(f.id?'<button class="btn" id="fdel">Remove from the guide</button>':'')+'</p>')}
+async function hits(){const v=$('fn').value,w=norm(v).split(' ').filter(Boolean);if(!v.trim()){$('hits').innerHTML='';return}
+ const a=await loadPL();if(!$('hits')||$('fn').value!==v)return;const q=w.join(' ');
+ const dup=S.filter(p=>q.length>2&&norm(p.n).indexOf(q)===0).slice(0,2);
+ const sc=x=>(x.h===q?0:x.h.indexOf(q)===0?1:(' '+x.h).indexOf(' '+q)>=0?2:3);
+ const r=q.length<2?[]:a.filter(x=>w.every(t=>(' '+x.hh).indexOf(' '+t)>=0)).sort((x,y)=>sc(x)-sc(y)||x.n.length-y.n.length).slice(0,7);form.r=r;
+ $('hits').innerHTML=dup.map(p=>'<button class="hit" data-goto="'+esc(p.id)+'"><b>'+esc(p.n)+'</b><small>Already in the guide. Tap to see it.</small></button>').join('')+r.map((x,i)=>'<button class="hit" data-hit="'+i+'"><b>'+esc(x.n)+'</b><small>'+esc(x.ad)+'</small></button>').join('')+'<button class="hit" data-hit="-1"><b>Add “'+esc(v.trim())+'” myself</b><small>If it isn\'t in the list above</small></button>'}
+async function saveForm(){readForm();const f=form;if(!f.n)return drawForm('Type the restaurant\'s name.');const b=$('fsave');b.disabled=true;b.textContent='Saving…';let id;
+ try{id=await rpc('save_place',auth({p_place:f.id,p_name:f.n,p_area:f.t,p_address:f.ad,p_lat:f.lat,p_lng:f.lng,p_cuisine:f.c,p_known:f.k,p_hours:f.hr}))}catch(e){if(form===f)drawForm(say(e));return}
+ data.places=data.places.filter(p=>p.id!==id).concat([{id:id,n:f.n,t:f.t,ad:f.ad,lat:f.lat,lng:f.lng,c:f.c,k:f.k,hr:f.hr,by:/^u-/.test(id)?((byId[id]||{}).by||me.id):null}]);last='';index();close();show(id);sync()}
+function show(id){st.q='';$('q').value='';st.cui='';st.area='';st.open=st.not=st.tri=false;st.tab='list';st.sel=id;render();const el=$('c-'+id);if(el)el.scrollIntoView({block:'center'})}
+function pickOne(prev){let L=filtered(),u=L.filter(p=>!isTried(p.id));if(u.length)L=u;if(L.length>1)L=L.filter(p=>p.id!==prev);if(!L.length){open(head('Pick one for me')+'<p>Nothing matches your filters. Clear one and try again.</p>');return}
+ const p=L[Math.floor(Math.random()*L.length)];open(head('How about…')+card(p,false)+'<p><button class="btn main" data-again="'+esc(p.id)+'">Pick again</button><button class="btn" data-goto="'+esc(p.id)+'">See it in the list</button></p><p class="who">Picks from your current filters, starting with places you haven\'t tried.</p>')}
+
+/* ratings and photos */
+async function setReview(id,patch){if(!prof())return openProf(()=>setReview(id,patch));const old=mine(id)||{r:0,p:null},n={u:me.id,s:id,r:patch.r!=null?patch.r:old.r,p:patch.p!==undefined?patch.p:old.p};
+ const set=x=>{data.reviews=data.reviews.filter(r=>!(r.u===me.id&&r.s===id));if(x.r||x.p)data.reviews.push(x);last='';index();refresh()};msg='';set(n);tried[id]=tried[id]||Date.now();put('tried',tried);
+ try{await rpc('save_review',auth({p_place:id,p_rating:n.r||0,p_photo:n.p||''}));if(old.p&&old.p!==n.p)fetch(API+'/storage/v1/object/photos/'+old.p,{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).catch(()=>{})}
+ catch(e){msg={id:id,t:say(e)};set({u:me.id,s:id,r:old.r,p:old.p})}}
+function refresh(){render();const a=$('panel').querySelector('[data-again]');if(!$('sheet').hidden&&a&&!form){const p=byId[a.dataset.again],c=$('panel').querySelector('.card');if(p&&c)c.outerHTML=card(p,false)}}
+/* Safari before iOS 13.4 ignores a photo's rotation tag, so read it here */
+function turn(file){return new Promise(res=>{if(window.CSS&&CSS.supports&&CSS.supports('image-orientation','from-image'))return res(1);const r=new FileReader();r.onerror=()=>res(1);r.onload=()=>{try{const v=new DataView(r.result);if(v.getUint16(0)!==0xFFD8)return res(1);let o=2;while(o<v.byteLength-12){const m=v.getUint16(o);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10,le=v.getUint16(t)===0x4949,d=t+v.getUint32(t+4,le),n=v.getUint16(d,le);for(let i=0;i<n;i++)if(v.getUint16(d+2+i*12,le)===0x0112)return res(v.getUint16(d+10+i*12,le));return res(1)}if((m&0xFF00)!==0xFF00)break;o+=2+v.getUint16(o+2)}}catch(e){}res(1)};r.readAsArrayBuffer(file.slice(0,131072))})}
+async function shrink(file){const o=await turn(file);return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("That photo couldn't be opened. Try a different one."))};im.onload=()=>{const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*s),h=Math.round(im.naturalHeight*s),c=document.createElement('canvas'),x=c.getContext('2d'),sw=o>=5&&o<=8;c.width=sw?h:w;c.height=sw?w:h;
+ if(o===3)x.transform(-1,0,0,-1,w,h);else if(o===6)x.transform(0,1,-1,0,h,0);else if(o===8)x.transform(0,-1,1,0,0,w);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("That photo couldn't be opened. Try a different one.")),'image/jpeg',.82)};im.src=u})}
+async function addPhoto(id,file){if(!prof())return openProf(()=>{msg={id:id,t:'You\'re set up. Tap “Add a photo” again to choose your photo.'};refresh()});if(busy[id])return;busy[id]=1;msg='';refresh();
+ try{const b=await shrink(file),p=await rpc('photo_ticket',auth());let r;try{r=await fetch(API+'/storage/v1/object/photos/'+p,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'image/jpeg'},body:b})}catch(e){throw new Error('offline')}if(!r.ok)throw new Error("That photo didn't upload. Try again in a minute.");delete busy[id];await setReview(id,{p:p})}
+ catch(e){delete busy[id];msg={id:id,t:say(e)};refresh()}}
+function locate(ok,no){if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(p=>ok(p.coords.latitude,p.coords.longitude),no,{timeout:10000,enableHighAccuracy:true})}
+
+/* events */
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.tried){const id=d.tried;msg='';if(isTried(id)){if(mine(id)){msg={id:id,t:'Clear your stars and photo first, then you can unmark it.'}}else delete tried[id]}else tried[id]=Date.now();put('tried',tried);refresh()}
+ else if(d.star){const r=+d.star;setReview(d.id,{r:(mine(d.id)||{}).r===r?0:r})}
+ else if(d.nophoto)setReview(d.nophoto,{p:null})
+ else if(d.cui){st.cui=st.cui===d.cui?'':d.cui;render()}
+ else if(d.prof)openProf()
+ else if(d.close)close()
+ else if(d.emo){pe=d.emo;const n=$('pn').value;Array.from(document.querySelectorAll('.emo')).forEach(b=>b.setAttribute('aria-pressed',b.dataset.emo===pe));$('pn').value=n}
+ else if(d.edit)openForm(byId[d.edit])
+ else if(d.goto){close();show(d.goto)}
+ else if(d.again)pickOne(d.again)
+ else if(d.onmap){const p=byId[d.onmap];st.sel=p.id;st.tab='map';document.body.classList.add('showmap');if(G){const c=xy(p.lat,p.lng);vb={x:c[0]-700,y:c[1],w:1400};clampV();vb.y=c[1]-vb.h/2;userMoved=true}render();W.scrollIntoView({block:'start'})}
+ else if(d.hit){const x=form.r&&form.r[+d.hit];if(+d.hit>=0&&x){form.n=x.n;form.ad=x.ad;form.lat=x.lat;form.lng=x.lng;form.c=x.c;form.t=hood(x.lat,x.lng);form.where='Found on the map'}else form.n=$('fn').value.trim();form.step=2;drawForm()}
+ else if(t.id==='psave')saveProf()
+ else if(t.id==='phave')drawProf('',$('pn').value,true)
+ else if(t.id==='pcode'){try{code=await rpc('get_code',auth());drawProf('',$('pn').value)}catch(x){drawProf(say(x),$('pn').value)}}
+ else if(t.id==='pclaim'){const c=$('pc').value;try{const j=await rpc('claim_profile',{p_code:c,p_token:me.token});if(!j||j.error)throw new Error((j&&j.error)||'error');me={id:j.id,token:me.token};put('me',me);const f=after;close();await sync();render();if(f)f()}catch(x){drawProf(say(x),$('pn').value,true)}}
+ else if(t.id==='fsave')saveForm()
+ else if(t.id==='fpin'){readForm();if(!G){drawForm('The map hasn\'t loaded yet. Try again in a moment.');return}form.back=st.tab;pinning=true;$('sheet').hidden=true;document.body.style.overflow='';$('pinbar').hidden=false;st.tab='map';st.sel='';if(form.lat!=null){const c=xy(form.lat,form.lng);vb={x:c[0]-800,y:c[1]-800,w:1600};userMoved=true}render();$('pinbar').scrollIntoView({block:'start'})}
+ else if(t.id==='fhere'){readForm();t.textContent='Finding you…';const f=form;locate((a,b)=>{if(form!==f)return;readForm();f.lat=+a.toFixed(5);f.lng=+b.toFixed(5);f.t=hood(a,b);f.where='Using where you are now';drawForm()},()=>{if(form===f){readForm();drawForm('This phone wouldn\'t share its location. Tap the spot on the map instead.')}})}
+ else if(t.id==='fdel'){if(!d.sure){d.sure=1;t.textContent='Tap again to remove';return}const id=form.id;try{await rpc('remove_place',auth({p_place:id}));data.places=data.places.map(p=>p.id===id?{id:id,x:true}:p);last='';index();close();st.sel='';render()}catch(x){readForm();drawForm(say(x))}}});
+document.addEventListener('change',e=>{const p=e.target.dataset&&e.target.dataset.photo;if(p&&e.target.files[0])addPhoto(p,e.target.files[0])});
+document.addEventListener('input',e=>{if(e.target.id==='fn'&&form&&form.step===1)hits()});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')&&!form)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)close()});
+$('pinx').onclick=()=>{pinning=false;$('pinbar').hidden=true;st.tab=form.back;$('sheet').hidden=false;render();drawForm()};
+$('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('area').onchange=e=>{st.area=e.target.value;userMoved=false;render()};
+$('near').onchange=e=>{const v=e.target.value;msg='';if(v!=='me'){st.near=v;render();return}locate((a,b)=>{here=[a,b];st.near='me';render()},()=>{msg={t:'This phone wouldn\'t share its location. Pick a neighborhood to sort by instead.'};render()})};
+$('openNow').onclick=()=>{st.open=!st.open;render()};
+$('notTried').onclick=()=>{st.not=!st.not;if(st.not)st.tri=false;render()};
+$('triedOnly').onclick=()=>{st.tri=!st.tri;if(st.tri)st.not=false;render()};
+$('tabList').onclick=()=>{st.tab='list';render()};
+$('tabMap').onclick=()=>{st.tab='map';render()};
+$('add').onclick=()=>openForm();$('pick').onclick=()=>pickOne();
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+if(ios&&!app&&!get('tip',0))$('tip').hidden=false;$('tipx').onclick=()=>{put('tip',1);$('tip').hidden=true};
+index();render();
+fetch('map.json').then(r=>r.json()).then(g=>{G=g;draw()}).catch(()=>{});
+sync();setInterval(()=>{if(!document.hidden&&$('sheet').hidden)sync()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+})();
+</script>
+</body>
+</html>
